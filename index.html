@@ -635,6 +635,7 @@ button.pv:hover{background:var(--hover)}
 .picm2 .pnew{padding:6px 4px 2px}.picm2 .pnew .inp{height:32px;font-size:13.5px}.picm2 .pft{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:8px 4px 2px;border-top:1px solid var(--line);margin-top:6px}
 .pop.picm2 .pft button{width:auto;flex:none}.pop.picm2 .pft .primary{background:var(--accent);color:#fff;padding:6px 16px;justify-content:center;font-weight:600}.pop.picm2 .pft .ghost{color:var(--mute);font-size:12.5px}
 .dp .dpe{margin-top:6px}.dp .dpte{width:64px;height:30px;border:1px solid var(--line2);border-radius:7px;background:var(--chip);text-align:center;font:inherit;font-weight:600;font-size:14px;outline:0;color:var(--ink)}.dp .dpte:focus{border-color:var(--accent);background:var(--bg)}.dp .dpx{color:var(--mute)}
+.noanim,.noanim *{animation:none!important}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><div id="app"></div><script type="application/json" id="state">{"updatedAt": 0, "settings": {"title": "Kế hoạch", "accent": "#5E6AD2", "pages": [], "theme": "auto"}, "cats": [], "tasks": [], "recs": {}}</script><script id="app-js">(function(){
 var S=JSON.parse(document.getElementById('state').textContent);
 try{var L=JSON.parse(localStorage.getItem('bap-kanban')||'null');if(L&&L.updatedAt>S.updatedAt)S=L}catch(e){}
@@ -1793,6 +1794,14 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  document.addEventListener('keydown',function(e){if(e.key==='Escape'){var l=$('.mo-lb');if(l){l.remove();e.stopPropagation()}}if(e.key==='Enter'&&e.target.id==='mofr'){var g=$('[data-mo=addfr]');g&&g.click()}if(e.key==='Enter'&&e.target.id==='mocap'){send()}});
  return{view:view,stopCam:stopCam,refresh:function(){feed=null},startCam:startCam}})();
 
+/* ---------- không nháy khi vẽ lại cùng một khung ---------- */
+(function(){
+ function wrap(fn,sel,keyOf,box){return function(){var k=keyOf(),el=$(sel),same=!!el&&el.dataset.k===k,sc=same&&$(box)?$(box).scrollTop:0;var r=fn.apply(this,arguments);var n=$(sel);if(n){n.dataset.k=k;if(same){n.classList.add('noanim');var w=n.parentElement&&n.parentElement.querySelector('.scrim');if(w)w.classList.add('noanim');var b=$(box);if(b&&sc)b.scrollTop=sc}}return r}}
+ var dk=0,lastDraft=null;function draftKey(){if(draft!==lastDraft){lastDraft=draft;dk++}return'd'+dk}
+ renderPanel=wrap(renderPanel,'#panelWrap .pnl',function(){return UI.open?'t:'+UI.open:'r:'+UI.orec},'#panelWrap .pb');
+ renderRecPanel=wrap(renderRecPanel,'#panelWrap .pnl',function(){return'r:'+UI.orec},'#panelWrap .pb');
+ renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
+})();
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
  if(e.target.closest('a[href]'))return;
