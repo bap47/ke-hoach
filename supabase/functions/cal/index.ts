@@ -40,7 +40,8 @@ Deno.serve(async (req) => {
   (S.tasks || []).forEach((t: any) => {
     if (!t.due || t.status === "done" || t.status === "cancel") return;
     const due = t.due.length > 10 ? t.due.slice(0, 16) : t.due + "T09:00";
-    const endL = new Date(new Date(due + ":00Z").getTime() + 30 * 6e4).toISOString().slice(0, 16);
+    let endL = new Date(new Date(due + ":00Z").getTime() + 30 * 6e4).toISOString().slice(0, 16);
+    if (t.end && /^\d{2}:\d{2}$/.test(t.end) && t.end > due.slice(11, 16)) endL = due.slice(0, 11) + t.end;
     ev({ UID: "task-" + t.id + "@kehoach", DTSTAMP: stamp, DTSTART: utc(due), DTEND: utc(endL), SUMMARY: esc(t.title || "Việc"),
       DESCRIPTION: esc([(cats[t.cat] || ""), t.note || "", ...(t.links || [])].filter(Boolean).join("\n")) }, rrule(t.repeat), Number(t.remind ?? 30));
   });
