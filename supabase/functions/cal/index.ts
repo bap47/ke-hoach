@@ -28,6 +28,7 @@ Deno.serve(async (req) => {
   if (error) return new Response("Lỗi: " + error.message + " | key:" + (key ? key.slice(0, 8) : "none"), { status: 500 });
   if (!data || !data.length) return new Response("Không tìm thấy lịch | key:" + (key ? key.slice(0, 8) : "none"), { status: 404 });
   const S = data[0].data || {};
+  const APP = String((S.settings && S.settings.appUrl) || "https://bap47.github.io/ke-hoach/");
   const cats: Record<string, string> = {}; (S.cats || []).forEach((c: any) => cats[c.id] = c.name);
   const now = new Date(), stamp = utc(new Date(now.getTime() + TZ_OFF * 36e5).toISOString().slice(0, 16));
   const L: string[] = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//KeHoach//VI", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
@@ -43,8 +44,9 @@ Deno.serve(async (req) => {
     const due = t.due.length > 10 ? t.due.slice(0, 16) : t.due + "T09:00";
     let endL = new Date(new Date(due + ":00Z").getTime() + 30 * 6e4).toISOString().slice(0, 16);
     if (t.end && /^\d{2}:\d{2}$/.test(t.end) && t.end > due.slice(11, 16)) endL = due.slice(0, 11) + t.end;
-    ev({ UID: "task-" + t.id + "@kehoach", DTSTAMP: stamp, DTSTART: utc(due), DTEND: utc(endL), SUMMARY: esc(t.title || "Việc"),
-      DESCRIPTION: esc([(cats[t.cat] || ""), t.note || "", ...(t.links || [])].filter(Boolean).join("\n")) }, rrule(t.repeat), Number(t.remind ?? 30));
+    const doneUrl = APP + "?done=" + t.id, openUrl = APP + "?open=" + t.id;
+    ev({ UID: "task-" + t.id + "@kehoach", DTSTAMP: stamp, DTSTART: utc(due), DTEND: utc(endL), SUMMARY: esc(t.title || "Việc"), URL: doneUrl,
+      DESCRIPTION: esc(["✓ Đánh dấu xong: " + doneUrl, "↗ Mở việc: " + openUrl, (cats[t.cat] || ""), t.note || "", ...(t.links || [])].filter(Boolean).join("\n")) }, rrule(t.repeat), Number(t.remind ?? 30));
   });
   // Lịch học
   ((S.recs && S.recs.courses) || []).forEach((c: any) => {
