@@ -809,7 +809,7 @@ var STORE=(function(){var sb=null,user=null,timer=null,base=0,saving=false,dirty
  function fresh(name){return{updatedAt:1,settings:{title:'Kế hoạch của '+name,accent:'#5E6AD2',pages:[],theme:'auto'},cats:[{id:'congviec',name:'Công việc',color:'#5E6AD2',mods:['projects','docs']},{id:'hoctap',name:'Học tập',color:'#4CB782',mods:['courses','docs']},{id:'canhan',name:'Cá nhân',color:'#E255A1',mods:['projects','docs']}],tasks:[{id:'w1',title:'Chào mừng! Bấm vào việc này để xem chi tiết',cat:'canhan',status:'todo',due:'',remind:30,repeat:'none',prio:'none',note:'Mỗi mảng (Công việc, Học tập, Cá nhân) là một không gian riêng. Đổi tên, thêm mảng trong Tuỳ chỉnh.',links:[],checks:[{t:'Tạo việc đầu tiên bằng phím C hoặc nút +',done:false},{t:'Thêm mảng của riêng bạn trong Tuỳ chỉnh',done:false}]}],recs:{},doneLog:[],reviews:{}}}
  function mergeArr(a,b){var m={},o=[];(b||[]).forEach(function(x){m[x.id]=x});(a||[]).forEach(function(x){m[x.id]=x});(b||[]).concat(a||[]).forEach(function(x){if(m[x.id]){o.push(m[x.id]);delete m[x.id]}});return o}
  function merge(local,remote){var r=JSON.parse(JSON.stringify(local));r.tasks=mergeArr(local.tasks,remote.tasks);r.recs=r.recs||{};Object.keys(remote.recs||{}).forEach(function(k){r.recs[k]=mergeArr((local.recs||{})[k],remote.recs[k])});return r}
- function apply(data){S=data;migrate();migrateMods();localSave();if(STORE&&STORE.onRemote)try{STORE.onRemote()}catch(e){}document.documentElement.style.setProperty('--accent',S.settings.accent);applyTheme();renderAll();if(UI.open&&task(UI.open))renderPanel();else if(UI.orec&&curRec())renderRecPanel();else{UI.open=null;UI.orec=null;$('#panelWrap').innerHTML=''}}
+ function apply(data){S=data;migrate();migrateMods();localSave();if(STORE&&STORE.onRemote)try{STORE.onRemote()}catch(e){}setTimeout(function(){try{window.dlRun&&dlRun()}catch(e){}},50);document.documentElement.style.setProperty('--accent',S.settings.accent);applyTheme();renderAll();if(UI.open&&task(UI.open))renderPanel();else if(UI.orec&&curRec())renderRecPanel();else{UI.open=null;UI.orec=null;$('#panelWrap').innerHTML=''}}
  function load(){status('Đang tải…');return sb.from('boards').select('data,updated_at').eq('user_id',user.id).maybeSingle().then(function(res){if(res.error)throw res.error;
   if(!res.data){apply(fresh(uname()));base=0;dirty=true;return save()}base=new Date(res.data.updated_at).getTime();apply(res.data.data);status('Đã đồng bộ')}).catch(function(){status('Không tải được dữ liệu — kiểm tra mạng')})}
  function save(){if(!user)return;if(saving){clearTimeout(timer);timer=setTimeout(save,800);return}saving=true;
@@ -1886,7 +1886,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261203-5';
+var APPV='20261203-6';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
@@ -1997,6 +1997,15 @@ function txSet(t,nv,na,nb){var ov=t.value;if(nb==null)nb=na;if(ov!==nv){var i=0,
  document.addEventListener('keydown',function(e){if(!(e.ctrlKey||e.metaKey)||e.altKey)return;var k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopPropagation();if(k==='y'||e.shiftKey)appRedo();else appUndo()},true);
  STORE.onRemote=function(){last=snap();U=[];Rd=[]};
 })();
+/* ---------- mở link từ Lịch iPhone: ?done=ID đánh dấu xong, ?open=ID mở việc ---------- */
+window.dlRun=function(){var q=new URLSearchParams(location.search),dn=q.get('done'),op=q.get('open');if(!dn&&!op)return;if(STORE.sb&&STORE.sb()&&!(STORE.me&&STORE.me()))return;
+ if(/^https?:/.test(location.protocol)){var au=location.origin+location.pathname;if(S.settings&&S.settings.appUrl!==au){S.settings.appUrl=au;changed()}}
+ var t=task(dn||op);if(!t){if(STORE.me&&STORE.me())toast('Không tìm thấy việc này — có thể đã bị xoá');return}
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(dn){if(active(t)){var title=t.title;setProp(t,'status','done');changed();renderAll();toast('✓ Đã xong: '+title+(t.status!=='done'&&t.due?' · lần tới '+dueText(t):''))}else toast('Việc này đã xong rồi ✓');openTask(t.id)}
+ else openTask(t.id)};
+setTimeout(function(){try{dlRun()}catch(e){}},600);
+(function(){if(!/^https?:/.test(location.protocol))return;var au=location.origin+location.pathname;setTimeout(function(){if(S.settings&&S.settings.calToken&&S.settings.appUrl!==au){S.settings.appUrl=au;changed()}},3000)})();
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
  if(e.target.closest('a[href]'))return;
