@@ -608,7 +608,7 @@ button.pv:hover{background:var(--hover)}
 }
 
 .fq2{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;padding:12px;min-width:0;max-width:100%;box-sizing:border-box}.fq2>*{min-width:0}
-.fq2 .fqtop{display:flex;align-items:center;gap:10px}.fq2 .fqk button{padding:5px 14px;font-size:13.5px}
+.fq2 .fqtop{display:flex;align-items:center;gap:10px}.fq2 .fqh{font-size:14px;font-weight:600;color:var(--danger)}.fq2 .fqk button{padding:5px 14px;font-size:13.5px}
 .fq2.k-out .fqk .on{color:var(--danger)}.fq2.k-in .fqk .on{color:#2E9E68}.fq2.k-save .fqk .on{color:#5E6AD2}
 .fq2 .fqp{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mute)}
 .fq2 .fqamt{height:44px;font-size:18px;font-weight:600;max-width:none!important;min-width:0!important}
@@ -1615,7 +1615,7 @@ function fdate(t){return t.date||(t.created?ymd(new Date(t.created)):'')}
 function finMonth(){return UI.fm||ymd(new Date()).slice(0,7)}
 function financeView(cid){syncFcats();fundMig();autoLink();if(flowSync(finMonth()))return financeView(cid);var mo=finMonth(),A=recs('finance').filter(function(t){return!cid||t.cat===cid}),L=A.filter(function(t){return fdate(t).slice(0,7)===mo});
  function sum(k){return L.filter(function(t){return t.kind===k&&!fromFund(t)}).reduce(function(s,t){return s+(+t.amount||0)},0)}
- UI.fk=UI.fk==='save'?'save':'out';var tin=sum('in'),tout=sum('out'),tsv=A.filter(function(t){return t.kind==='save'&&srcMo(t)===mo}).reduce(function(s,t){return s+(+t.amount||0)},0),fk=UI.fk||'out',B=budOf(finMonth());
+ UI.fk='out';var tin=sum('in'),tout=sum('out'),tsv=A.filter(function(t){return t.kind==='save'&&srcMo(t)===mo}).reduce(function(s,t){return s+(+t.amount||0)},0),fk=UI.fk||'out',B=budOf(finMonth());
  var fvw=UI.fv||'book';var vt='<div class="segs fvt"><button class="'+(fvw==='book'?'on':'')+'" data-fv="book">Sổ thu chi</button><button class="'+(fvw==='plan'?'on':'')+'" data-fv="plan">Kế hoạch phân chia</button></div>';
  if(fvw==='plan')return'<div class="fin-w"><div class="fmon">'+vt+'<span class="sp"></span><button class="ib" data-fm="-1">‹</button><b>'+monthText(mo)+'</b><button class="ib" data-fm="1">›</button></div>'+planView(L,tin,tout,tsv)+'</div>';
  var h='<div class="fin-w"><div class="fmon">'+vt+'<span class="sp"></span><button class="ib" data-fm="-1">‹</button><b>'+monthText(mo)+'</b><button class="ib" data-fm="1">›</button>'+(mo!==ymd(new Date()).slice(0,7)?'<button class="pill" data-fm="0">Tháng này</button>':'')+'</div>';
@@ -1632,7 +1632,7 @@ function financeView(cid){syncFcats();fundMig();autoLink();if(flowSync(finMonth(
 function fqItems(k){if(k==='save')return recs('goals').map(function(g){return['g:'+g.id,g.name||'Mục tiêu','#5E6AD2']});return FCATS.filter(k==='in'?inCat:outCat)}
 function fqHTML(k){var L=fqItems(k);UI.fqc=UI.fqc||{};var cur=UI.fqc[k];if(!L.some(function(c){return c[0]===cur}))cur=L[0]?L[0][0]:'';
  var lb={out:'Ghi chi',in:'Ghi thu',save:'Bỏ quỹ'}[k];
- return'<div class="fq fq2 k-'+k+'"><div class="fqtop"><div class="segs fqk">'+[['out','Chi'],['save','Bỏ quỹ']].map(function(x){return'<button class="'+(k===x[0]?'on':'')+'" data-fk="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><span class="fqp" id="fqp"></span></div>'+
+ return'<div class="fq fq2 k-'+k+'"><div class="fqtop"><b class="fqh">Ghi chi</b><span class="fqp" id="fqp"></span></div>'+
  '<input class="inp fqamt" id="fq-amt" inputmode="decimal" autocomplete="off" placeholder="Số tiền — vd 45k, 1tr2, 150000">'+
  '<input type="hidden" id="fq-cat" value="'+esc(cur)+'"><div class="fqcats">'+(L.length?L.map(function(c){return'<button class="chip'+(c[0]===cur?' on2':'')+'" data-fqc="'+esc(c[0])+'"><i style="background:'+c[2]+'"></i>'+esc(c[1])+'</button>'}).join(''):'<span class="note">Chưa có mục tiêu — tạo ở Vision board trước nhé</span>')+'</div>'+
  '<div class="fqbot"><input class="inp" id="fq-note" autocomplete="off" placeholder="Nội dung (không bắt buộc)"><button class="primary fqgo" data-a="fadd">'+IC.plus+lb+'</button></div></div>'}
@@ -1901,7 +1901,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261204-6';
+var APPV='20261204-7';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
