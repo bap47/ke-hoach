@@ -1695,7 +1695,7 @@ function financeView(cid){(function(){var D=S.settings.fdet||{},ch=0;for(var m i
  var IH=incomeHTML(L),exp=incomeHTML.exp||0,pend=incomeHTML.pend||0,lk=svLinked(),M=cgMap();
  h+='<div class="stats4"><div class="st4"><span>Đã nhận</span><b class="fin in">'+money(tin)+'</b>'+(exp?'<small>trên '+money(exp,1)+' dự kiến'+(pend?' · còn '+money(pend,1):'')+'</small>':'')+'</div><div class="st4"><span>Đã chi</span><b class="fin out">'+money(tout)+'</b></div><div class="st4"><span>Đã góp vào mục tiêu</span><b class="fin sv">'+money(tsv)+'</b></div><div class="st4"><span>Còn trong tay</span><b class="'+(tin-tout-tsv<0?'over':'')+'">'+money(tin-tout-tsv)+'</b><small>= Đã nhận − Đã chi − Đã góp</small></div></div>';
  /* ---- Nguồn thu (thu gọn) ---- */
- var io=!!UI.finc;h+='<div class="fsec"><button class="sec-h fsech" data-a="finc"><span class="fchev">'+(io?'▾':'▸')+'</span>Nguồn thu<span>'+(incomeHTML.n||0)+' nguồn · đã nhận '+money(tin,1)+(exp?' / '+money(exp,1):'')+'</span></button>'+(io?IH:'')+'</div>';
+ h+='<div class="fsec"><div class="sec-h">Nguồn thu<span>'+(incomeHTML.n||0)+' nguồn · đã nhận '+money(tin,1)+(exp?' / '+money(exp,1):'')+'</span></div>'+IH+'</div>';
  if(UI.pedit){h+=planAlloc(L);return h+'</div>'}
  var base=planBase(),totB=Object.keys(B).reduce(function(a,k){return a+(+B[k]||0)},0);
  /* ---- Chi tiêu ---- */
@@ -1996,7 +1996,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261206-9';
+var APPV='20261206-10';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
