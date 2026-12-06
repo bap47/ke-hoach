@@ -774,7 +774,7 @@ function host(u){try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){re
 function fixUrl(u){u=(u||'').trim();if(!u)return'';return/^[a-z]+:\/\//i.test(u)?u:'https://'+u}
 
 /* ---------- migrate ---------- */
-function migrate(){setTimeout(function(){try{stepMig()}catch(e){}try{visionMig()}catch(e){}try{rollRepeats()}catch(e){}},0);S.settings=S.settings||{};S.settings.title=S.settings.title||'Kế hoạch của Bắp';S.settings.accent=S.settings.accent||'#5E6AD2';S.cats=S.cats||[];S.tasks=S.tasks||[];S.recs=S.recs||{};S.people=S.people||[];S.doneLog=S.doneLog||[];S.reviews=S.reviews||{};if(!S.settings.pages)S.settings.pages=['SNDQ','MK Two Hotel','TrueFit Uniform'];if(!S.settings.theme)S.settings.theme='auto';
+function migrate(){if(S.recs&&S.recs.finance)S.recs.finance=S.recs.finance.filter(function(t){return!(t.kind==='save'&&(t.auto||t.flowMo))});setTimeout(function(){try{stepMig()}catch(e){}try{visionMig()}catch(e){}try{rollRepeats()}catch(e){}},0);S.settings=S.settings||{};S.settings.title=S.settings.title||'Kế hoạch của Bắp';S.settings.accent=S.settings.accent||'#5E6AD2';S.cats=S.cats||[];S.tasks=S.tasks||[];S.recs=S.recs||{};S.people=S.people||[];S.doneLog=S.doneLog||[];S.reviews=S.reviews||{};if(!S.settings.pages)S.settings.pages=['SNDQ','MK Two Hotel','TrueFit Uniform'];if(!S.settings.theme)S.settings.theme='auto';
  S.cats.forEach(function(c){if(!c.key)c.key=mkKey(c.name);if(!c.seq)c.seq=0});
  S.tasks.forEach(function(t){if(!t.links)t.links=[];if(!t.checks)t.checks=[];if(!t.prio)t.prio='none';if(!t.repeat)t.repeat='none';if(!t.remind)t.remind=30;if(t.note==null)t.note='';
   if(!t.num){var c=cat(t.cat);c.seq=(c.seq||0)+1;t.num=c.seq}});
@@ -1844,7 +1844,7 @@ function budOf(mo){var S2=S.settings,M=S2.budgetM=S2.budgetM||{};if(S2.budget&&!
 function prevBud(mo){var M=S.settings.budgetM||{},ks=Object.keys(M).filter(function(k){return k<mo&&Object.keys(M[k]).length}).sort();return ks.length?ks[ks.length-1]:''}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a=budcopy]');if(!b)return;e.stopPropagation();var mo=finMonth(),pm=prevBud(mo);if(!pm)return;var src=S.settings.budgetM[pm],dst=budOf(mo);for(var k in src)dst[k]=src[k];changed();renderMain();toast('Đã chép từ '+monthText(pm).toLowerCase()+' · sửa lại cho tháng này nhé')},true);
 
-function flowSync(mo){if(S.settings.flowMig)return false;S.settings.flowMig=1;recs('finance').forEach(function(t){if(t.auto){t.sv=t.auto;delete t.auto;delete t.flowMo;t.name=(t.name||'').replace('Tự chuyển vào quỹ','Cất vào quỹ')}});changed();return false}
+function flowSync(mo){S.settings.flowMig=1;var n0=recs('finance').length;S.recs.finance=recs('finance').filter(function(t){return!(t.kind==='save'&&(t.auto||t.flowMo))});if(recs('finance').length!==n0)changed();return false}
 function svOf(t,k,linked){if(t.kind!=='save')return false;if(t.sv)return t.sv===k;var g=goalOfCat(k);if(k==='__save')return!t.goal||!linked[t.goal];return!!g&&t.goal===g.id}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-svgo],[data-svun]');if(!b)return;e.stopPropagation();e.preventDefault();var mo=finMonth(),today=ymd(new Date());
  if(b.dataset.svgo){var k=b.dataset.svgo,g=goalOfCat(k),a=+b.dataset.amt;if(!g||!(a>0))return;recs('finance').push({id:uid(),created:Date.now(),cat:finCat(),kind:'save',amount:a,goal:g.id,fcat:'khac',sv:k,src:mo,date:mo===today.slice(0,7)?today:mo+'-01',name:'Góp '+monthText(mo).replace('Tháng ','T'),checks:[],links:[]});toast('Đã cất '+money(a)+' vào quỹ “'+(g.name||'')+'”')}
@@ -1961,7 +1961,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261206-4';
+var APPV='20261206-5';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
