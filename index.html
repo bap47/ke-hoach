@@ -1701,11 +1701,12 @@ function parseCostLine(v){var w=v.trim().split(/\s+/),last=w.length>1?w[w.length
 function srcMo(t){return t.src==='old'?'':(t.src||fdate(t).slice(0,7))}
 function srcText(t){return t.src==='old'?'Tiền có sẵn từ trước':t.src&&t.src!==fdate(t).slice(0,7)?'Thu nhập '+monthText(t.src).toLowerCase():'Thu nhập tháng gửi'}
 function fdate(t){return t.date||(t.created?ymd(new Date(t.created)):'')}
-function finMonth(){return UI.fm||ymd(new Date()).slice(0,7)}
+var FIN_START='2026-11';
+function finMonth(){var m=UI.fm||ymd(new Date()).slice(0,7);return m<FIN_START?FIN_START:m}
 function financeView(cid){(function(){var D=S.settings.fdet||{},ch=0;for(var m in D)for(var k in D[m]){var n=D[m][k].length;D[m][k]=D[m][k].filter(function(y){return!y.gc});if(D[m][k].length!==n)ch=1}if(ch)setTimeout(changed,0)})();(function(){var ch=0;recs('finance').forEach(function(r){if(r.fdet&&!r.fund){r.fund='0';ch=1}});if(ch)setTimeout(changed,0)})();syncFcats();fundMig();autoLink();if(flowSync(finMonth()))return financeView(cid);var mo=finMonth(),A=recs('finance').filter(function(t){return!cid||t.cat===cid}),L=A.filter(function(t){return fdate(t).slice(0,7)===mo});
  function sum(k){return L.filter(function(t){return t.kind===k&&!fromFund(t)}).reduce(function(s,t){return s+(+t.amount||0)},0)}
  UI.fk='out';var tin=sum('in'),tout=sum('out'),tsv=A.filter(function(t){return t.kind==='save'&&srcMo(t)===mo}).reduce(function(s,t){return s+(+t.amount||0)},0),fk=UI.fk||'out',B=budOf(finMonth());
- var nav='<div class="fmon"><b class="fmt">Sổ thu chi</b><span class="sp"></span><button class="ib" data-fm="-1">‹</button><b>'+monthText(mo)+'</b><button class="ib" data-fm="1">›</button>'+(mo!==ymd(new Date()).slice(0,7)?'<button class="pill" data-fm="0">Tháng này</button>':'')+'</div>';
+ var nav='<div class="fmon"><b class="fmt">Sổ thu chi</b><span class="sp"></span>'+(mo>FIN_START?'<button class="ib" data-fm="-1">‹</button>':'<span class="ib vyph"></span>')+'<b>'+monthText(mo)+'</b><button class="ib" data-fm="1">›</button>'+(mo!==ymd(new Date()).slice(0,7)?'<button class="pill" data-fm="0">Tháng này</button>':'')+'</div>';
  var h='<div class="fin-w">'+nav;
  var IH=incomeHTML(L),exp=incomeHTML.exp||0,pend=incomeHTML.pend||0,lk=svLinked(),M=cgMap();
  h+='<div class="stats4"><div class="st4"><span>Đã nhận</span><b class="fin in">'+money(tin)+'</b>'+(exp?'<small>trên '+money(exp,1)+' dự kiến'+(pend?' · còn '+money(pend,1):'')+'</small>':'')+'</div><div class="st4"><span>Đã chi</span><b class="fin out">'+money(tout)+'</b></div><div class="st4"><span>Đã góp vào mục tiêu</span><b class="fin sv">'+money(tsv)+'</b></div><div class="st4"><span>Còn trong tay</span><b class="'+(tin-tout-tsv<0?'over':'')+'">'+money(tin-tout-tsv)+'</b><small>= Đã nhận − Đã chi − Đã góp</small></div></div>';
@@ -1743,7 +1744,7 @@ function finAdd(){var a=parseMoney(($('#fq-amt')||{}).value);if(!a){toast('Nhậ
  recs('finance').push(r);changed();renderMain();var f=$('#fq-amt');if(f)f.focus();var gg=goalOf(r)&&rec('goals',goalOf(r));toast((k==='in'?'Đã ghi thu ':k==='save'?'Đã bỏ quỹ ':'Đã ghi chi ')+money(a)+(gg&&k==='out'?' · ⭐ tính vào “'+(gg.name||'mục tiêu')+'”':''))}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-va],[data-fm],[data-fk],[data-a=fadd],[data-a=fbud],[data-a=goalref],[data-a=goalsave],[data-a=goalimgdel],[data-goalunref]');if(!b)return;var d=b.dataset;e.stopPropagation();
  if(d.va!=null){UI.va=d.va;saveUI();renderMain();return}
- if(d.fm!=null){if(d.fm==='0')UI.fm=null;else{var p=finMonth().split('-'),dt=new Date(+p[0],+p[1]-1+(+d.fm),1);UI.fm=dt.getFullYear()+'-'+pad(dt.getMonth()+1)}saveUI();renderMain();return}
+ if(d.fm!=null){if(d.fm==='0')UI.fm=null;else{var p=finMonth().split('-'),dt=new Date(+p[0],+p[1]-1+(+d.fm),1);UI.fm=dt.getFullYear()+'-'+pad(dt.getMonth()+1);if(UI.fm<FIN_START)UI.fm=FIN_START}saveUI();renderMain();return}
  if(d.fk){UI.fk=d.fk;saveUI();var v=$('#fq-amt').value,n=$('#fq-note').value;renderMain();$('#fq-amt').value=v;$('#fq-note').value=n;return}
  if(d.a==='fadd')return finAdd();
  if(d.a==='fbud'){UI.fbud=!UI.fbud;renderMain();return}
@@ -2012,7 +2013,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261207-3';
+var APPV='20261207-4';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
