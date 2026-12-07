@@ -1717,7 +1717,7 @@ function parseCostLine(v){var w=v.trim().split(/\s+/),last=w.length>1?w[w.length
 function srcMo(t){return t.src==='old'?'':(t.src||fdate(t).slice(0,7))}
 function srcText(t){return t.src==='old'?'Tiền có sẵn từ trước':t.src&&t.src!==fdate(t).slice(0,7)?'Thu nhập '+monthText(t.src).toLowerCase():'Thu nhập tháng gửi'}
 function fdate(t){return t.date||(t.created?ymd(new Date(t.created)):'')}
-var FIN_START='2026-11';
+var FIN_START='2026-12';
 function payLag(){return S.settings.payLag!==0}
 function incMonth(mo){mo=mo||finMonth();if(!payLag())return mo;var p=mo.split('-'),d=new Date(+p[0],+p[1]-2,1);return d.getFullYear()+'-'+pad(d.getMonth()+1)}
 function finMonth(){var m=UI.fm||ymd(new Date()).slice(0,7);return m<FIN_START?FIN_START:m}
@@ -2039,7 +2039,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261207-9';
+var APPV='20261208-1';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
