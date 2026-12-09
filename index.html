@@ -2074,7 +2074,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261209-5';
+var APPV='20261209-6';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
@@ -2092,7 +2092,7 @@ var APPV='20261209-5';
  function unwind(){PH=[];if(HD>0&&!inPop){skip=1;var n=HD;HD=0;try{history.go(-n)}catch(e){skip=0}}}
  closePanel=function(){cP();unwind()};closeRec=function(){cR();unwind()};
  window.addEventListener('popstate',function(){if(skip){skip=0;return}HD=Math.max(0,HD-1);inPop=1;try{if(!goBack()&&cur()){if(UI.open)cP();else cR();PH=[]}}finally{inPop=0}});
- function addBack(){var ph=$('#panelWrap .pnl .ph');if(!ph||ph.querySelector('.pback'))return;var k=PH.length;while(k&&!valid(PH[k-1]))k--;if(!k)return;var nm=name(PH[k-1]);var b=document.createElement('button');b.className='pback';b.title='Quay lại';b.innerHTML='<span class="pba">‹</span><span class="pbn">'+esc(nm||'Quay lại')+'</span>';b.onclick=function(e){e.stopPropagation();if(HD>0)history.back();else goBack()};ph.insertBefore(b,ph.firstChild)}
+ function addBack(){var ph=$('#panelWrap .pnl .ph');if(!ph||ph.querySelector('.pback'))return;var k=PH.length;while(k&&!valid(PH[k-1]))k--;var tt=$('#main .top .tt span:last-of-type'),nm=k?name(PH[k-1]):((tt&&tt.textContent.trim())||'Quay lại');var b=document.createElement('button');b.className='pback';b.title='Quay lại';b.innerHTML='<span class="pba">‹</span><span class="pbn">'+esc(nm||'Quay lại')+'</span>';b.onclick=function(e){e.stopPropagation();if(k){if(HD>0)history.back();else goBack()}else{if(UI.open)closePanel();else closeRec()}};ph.insertBefore(b,ph.firstChild)}
  renderPanel=function(){var r=rP.apply(this,arguments);addBack();return r};renderRecPanel=function(){var r=rR.apply(this,arguments);addBack();return r};
 })();
 /* ---------- chuột phải cho từng dòng (link, việc nhỏ, bảng, mục gắn…) ---------- */
