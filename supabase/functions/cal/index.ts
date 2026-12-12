@@ -13,7 +13,7 @@ const WD: Record<string, string> = { "0": "SU", "1": "MO", "2": "TU", "3": "WE",
 function rrule(rep: string) {
   if (!rep || rep === "none") return "";
   if (rep.startsWith("days:")) return "RRULE:FREQ=WEEKLY;BYDAY=" + rep.slice(5).split(",").filter(Boolean).map((d) => WD[d]).join(",");
-  const f = ({ daily: "DAILY", weekly: "WEEKLY", week2: "WEEKLY;INTERVAL=2", week3: "WEEKLY;INTERVAL=3", monthly: "MONTHLY", month2: "MONTHLY;INTERVAL=2" } as Record<string, string>)[rep];
+  const f = ({ daily: "DAILY", weekly: "WEEKLY", week2: "WEEKLY;INTERVAL=2", week3: "WEEKLY;INTERVAL=3", monthly: "MONTHLY", month2: "MONTHLY;INTERVAL=2", yearly: "YEARLY" } as Record<string, string>)[rep];
   return f ? "RRULE:FREQ=" + f : "";
 }
 function fold(line: string) { const out: string[] = []; let s = line; while (new TextEncoder().encode(s).length > 73) { let i = 70; while (new TextEncoder().encode(s.slice(0, i)).length > 73) i--; out.push(s.slice(0, i)); s = " " + s.slice(i); } out.push(s); return out.join("\r\n"); }
