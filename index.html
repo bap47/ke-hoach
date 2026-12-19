@@ -1629,7 +1629,8 @@ function vCard(g){var a=opt(fld('goals','area'),g.area),p=goalProg(g),sv=goalIn(
 function gYear(g){var v=ymNorm(g.year);return v?v.slice(0,4):''}
 function vNotes(){S.settings.vnotes=S.settings.vnotes||{};return S.settings.vnotes}
 var MON=['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12'];
-function visionView(){fundMig();flowSync(ymd(new Date()).slice(0,7));var cy=String(new Date().getFullYear()),G=recs('goals');
+var VSTART=2027;
+function visionView(){fundMig();flowSync(ymd(new Date()).slice(0,7));var ry=String(new Date().getFullYear()),cy=String(Math.max(+ry,VSTART)),G=recs('goals');
  var ys={};ys[cy]=1;G.forEach(function(g){var y=gYear(g);if(y)ys[y]=1});var YL=Object.keys(ys).sort();
  var vy=UI.vy&&/^\d{4}$/.test(UI.vy)?UI.vy:'';if(vy&&+vy<+cy)vy=cy;if(!vy){var has=function(y){return G.some(function(g){var gy=gYear(g);return gy===y||(!gy&&y===cy)})};vy=has(cy)&&G.some(function(g){return gYear(g)===cy})?cy:(YL.filter(function(y){return y>cy&&has(y)})[0]||cy)}UI.vy=vy;
  var GY=G.filter(function(g){var y=gYear(g);return y===vy||(!y&&vy===cy)});
@@ -1644,7 +1645,7 @@ function visionView(){fundMig();flowSync(ymd(new Date()).slice(0,7));var cy=Stri
   (GY.length?'<div class="calf vf"><button class="chip'+(!f?' on2':'')+'" data-va="">Tất cả<span class="c">'+GY.length+'</span></button>'+AREAS.map(function(a){var n=GY.filter(function(g){return g.area===a[0]}).length;return n?'<button class="chip'+(f===a[0]?' on2':'')+'" data-va="'+a[0]+'"><i style="background:'+a[2]+'"></i>'+a[1]+'<span class="c">'+n+'</span></button>':''}).join('')+'</div>':'')+'</div>';
  if(mode==='grid'){h+='<div class="vgrid">'+L.map(vCard).join('')+'<button class="vadd" data-mnew="goals" data-gy="'+vy+'"'+(f?' data-g="'+f+'"':'')+'><span class="vplus">'+IC.plus+'</span><span>Thêm mục tiêu</span></button></div></div>';return h}
  if(mode==='day')return h+vDays(vy,L,f)+'</div>';
- var cm=vy===cy?new Date().getMonth()+1:0,whole=L.filter(function(g){return ymNorm(g.year).length<7});
+ var cm=vy===ry?new Date().getMonth()+1:0,whole=L.filter(function(g){return ymNorm(g.year).length<7});
  if(whole.length)h+='<div class="vmon"><div class="vmh"><b>Cả năm '+vy+'</b><span class="c">'+whole.length+'</span></div><div class="vgrid vsm">'+whole.map(vCard).join('')+'</div></div>';
  for(var m=1;m<=12;m++){var key=vy+'-'+pad(m),LM=L.filter(function(g){return ymNorm(g.year).slice(0,7)===key}).sort(function(a,b){return ymNorm(a.year)<ymNorm(b.year)?-1:1});
   h+='<div class="vmon'+(m===cm?' now':'')+(m<cm?' past':'')+'" id="vm-'+m+'"><div class="vmh"><b>'+MON[m-1]+'</b>'+(m===cm?'<span class="vnow">Tháng này</span>':'')+'<span class="c">'+(LM.length||'')+'</span><span class="sp"></span><button class="pill" data-mnew="goals" data-gy="'+key+'"'+(f?' data-g="'+f+'"':'')+'>'+IC.plus+'<span>Mục tiêu</span></button></div>'+
@@ -2115,7 +2116,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261219-3';
+var APPV='20261219-4';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
