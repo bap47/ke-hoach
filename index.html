@@ -655,6 +655,7 @@ button.pv:hover{background:var(--hover)}
 .vcd.has{background:var(--c);color:#fff;font-weight:650}.vcd.has.past{opacity:.6}.vcd i{position:absolute;top:-3px;right:-3px;font-style:normal;font-size:9px;background:var(--ink);color:var(--bg,#fff);border-radius:99px;min-width:13px;height:13px;line-height:13px;text-align:center}
 .vcms,.vcwh{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.vcwh{align-items:center;gap:6px;margin-bottom:10px}.vcwh b{font-size:14px;margin-right:4px}
 .vcchip{border:0;font:inherit;font-size:11.5px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:3px solid var(--c)}
+.vcl{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;display:flex;flex-direction:column;gap:1px}.vcli{display:flex;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:12.5px;color:var(--ink);text-align:left;padding:4px 4px;border-radius:6px;cursor:pointer;min-width:0}.vcli:hover{background:var(--side)}.vcli i{width:8px;height:8px;border-radius:99px;flex:none}.vcli b{font-weight:600;color:var(--ink2);flex:none;font-variant-numeric:tabular-nums}.vcli{align-items:flex-start}.vcli i{margin-top:5px}.vcli span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .vchint{font-size:12.5px;color:var(--faint);margin:0 0 10px}
 .vdp{min-width:240px;max-width:320px;padding:10px}.vdph{font-weight:650;font-size:14px;margin:2px 4px 8px}.vdpe{font-size:13px;color:var(--faint);margin:0 4px 8px}
 .vdpg{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;font:inherit;font-size:14px;color:var(--ink);text-align:left;padding:7px 6px;border-radius:8px;cursor:pointer}.vdpg:hover{background:var(--side)}.vdpg i{width:8px;height:8px;border-radius:99px;flex:none}
@@ -1663,7 +1664,8 @@ function vDays(vy,L,f){var td=ymd(new Date()),en=(window.APPLANG||'vi')==='en',W
   for(var i=0;i<off;i++)h+='<span></span>';
   for(var d=1;d<=dim;d++){var dk=key+'-'+pad(d),DG=L.filter(function(g){return gInDay(g,dk)}),c=DG.length?opt(ar,DG[0].area)[2]:'',mid=DG.length&&DG.every(function(g){return ymNorm(g.year)!==dk&&g.yearEnd!==dk});
    h+='<button class="vcd'+(dk===td?' td':'')+(dk<td?' past':'')+(DG.length?' has':'')+(mid?' mid':'')+'" data-vday="'+dk+'"'+(c?' style="--c:'+c+'"':'')+(DG.length?' title="'+esc(DG.map(function(g){return g.name||'Chưa đặt tên'}).join(', '))+'"':'')+'>'+d+(DG.length>1?'<i>'+DG.length+'</i>':'')+'</button>'}
-  h+='</div></div>'}
+  var me=key+'-'+pad(dim),DL=L.filter(function(g){var a=ymNorm(g.year);if(a.length!==10)return false;var e=g.yearEnd&&g.yearEnd>a?g.yearEnd:a;return a<=me&&e>=key+'-01'}).sort(function(a,b){return ymNorm(a.year)<ymNorm(b.year)?-1:1});
+  h+='</div>'+(DL.length?'<div class="vcl">'+DL.map(function(g){var a=ymNorm(g.year),e=g.yearEnd&&g.yearEnd>a?g.yearEnd:'',sd=function(v){return(+v.slice(8,10))+'/'+(+v.slice(5,7))};return'<button class="vcli" data-orec="goals:'+g.id+'"><i style="background:'+opt(ar,g.area)[2]+'"></i><b>'+sd(a)+(e?' – '+sd(e):'')+'</b><span>'+esc(g.name||'Chưa đặt tên')+'</span></button>'}).join('')+'</div>':'')+'</div>'}
  return h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-vday]');if(!b)return;e.stopPropagation();var dk=b.dataset.vday,f=UI.va||'',ar=fld('goals','area'),DG=recs('goals').filter(function(g){return gInDay(g,dk)&&(!f||g.area===f)});
  closePop();var el=document.createElement('div'),sc=document.createElement('div');sc.className='popscrim';el.className='pop vdp'+(innerWidth<=860?' sheet':'');
@@ -2116,7 +2118,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261219-4';
+var APPV='20261219-5';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
