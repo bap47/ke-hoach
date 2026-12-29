@@ -2154,7 +2154,7 @@ var MOM=(function(){var cam=null,face='user',feed=null,loading=false,shot=null;
  renderNew=wrap(renderNew,'#modal .modal',draftKey,'#modal .mb');
 })();
 /* ---------- tự báo khi có bản mới ---------- */
-var APPV='20261229-1';
+var APPV='20261229-2';
 (function(){var shown=false;function check(){if(shown||!/^https?:/.test(location.protocol))return;fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var APPV='([^']+)'/);if(m&&m[1]!==APPV){shown=true;var b=document.createElement('button');b.className='updbar';b.innerHTML='✨ Có bản cập nhật mới — bấm để tải lại';b.onclick=function(){location.reload()};document.body.appendChild(b)}}).catch(function(){})}
  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check()});setInterval(check,10*6e4);setTimeout(check,15000)})();
 /* ---------- quay lại khung trước (nút ‹, vuốt, phím Back) ---------- */
@@ -2396,7 +2396,7 @@ document.addEventListener('input',function(e){var el=e.target,d=el.dataset;
 document.addEventListener('change',function(e){var el=e.target,d=el.dataset;if(el.id==='avfile'){pickAvatar(el.files&&el.files[0]);return}
  if(d.f==='due'){var inModal=el.closest('#modal');var t=inModal?draft:task(UI.open);if(!t)return;t.due=el.value;if(inModal)return renderNew();changed();renderAll();renderPanel();return}
  if(d.chk!=null){var t2=task(UI.open);t2.checks[+d.chk].done=el.checked;changed();renderPanel();renderMain()}});
-document.addEventListener('keydown',function(e){var el=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(el.tagName);
+document.addEventListener('keydown',function(e){var el=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(el.tagName)||!!el.isContentEditable;
  if(el.dataset&&el.dataset.ckadd!=null&&e.key==='Enter'){e.preventDefault();var v=el.value.trim();if(!v)return;task(UI.open).checks.push({t:v,done:false});changed();renderPanel('[data-ckadd]');renderMain();return}
  if(el.dataset&&el.dataset.gadd!=null&&e.key==='Enter'){e.preventDefault();var g=el.value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g))return toast('Email chưa đúng');var tt=task(UI.open);tt.guests=tt.guests||[];if(tt.guests.indexOf(g)<0)tt.guests.push(g);changed();renderPanel('[data-gadd]');return}
  if(el.dataset&&el.dataset.lkadd!=null&&e.key==='Enter'){e.preventDefault();var u=fixUrl(splitLink(el.value).u);if(!u)return;if(!isUrl(u)){toast('Chưa có link — dán link (https://…) vào nhé');return}var tt=task(UI.open),sl=splitLink(el.value);if(sl.n){tt.ln=tt.ln||{};tt.ln[u]=sl.n}tt.links.push(u);changed();renderPanel('[data-lkadd]');renderMain();return}
